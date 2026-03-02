@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#1a1612"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Dormant"/>
+  <meta name="description" content="A cabinet for ideas that haven't found their time yet"/>
+  <title>Dormant</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #1a1612; --bg2: #1e1a14; --bg3: #221e18;
+      --border: #2e2418; --border2: #3a2e22; --border3: #5a4a38;
+      --text: #e8dfd0; --text2: #ddd0c0; --text3: #c0b0a0;
+      --muted: #a09080; --dim: #8a7060; --faint: #6b5a48;
+      --ghost: #5a4a38; --dead: #4a3a2a;
+      --accent: #7a5a42; --accent2: #8a6a52;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Crimson Pro', Georgia, serif; -webkit-font-smoothing: antialiased; }
+    #app { height: 100%; display: flex; flex-direction: column; }
+    @keyframes blink { 0%,100%{opacity:.2;transform:scale(.8)} 50%{opacity:1;transform:scale(1.1)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes slideUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slideIn { from{opacity:0;transform:translateX(-6px)} to{opacity:1;transform:translateX(0)} }
+    .fade { animation: fadeIn .4s ease both; }
+    .msg-in { animation: slideUp .3s ease both; }
+    .card-in { animation: slideIn .35s ease both; }
+    button, input, textarea { font-family: inherit; }
+    textarea { resize: none; outline: none; border: none; background: transparent; }
+    textarea::placeholder { color: var(--ghost); }
+    input { outline: none; border: none; background: transparent; }
+    input::placeholder { color: var(--ghost); }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+    .hidden { display: none !important; }
+
+    /* ── SETUP SCREEN ── */
+    #setup { max-width: 520px; width: 100%; margin: 0 auto; padding: 80px 32px; flex: 1; display: flex; flex-direction: column; justify-content: center; animation: fadeIn .5s ease; }
+    #setup h1 { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-weight: 300; letter-spacing: .04em; color: var(--text); line-height: 1; }
+    #setup p { font-style: italic; color: var(--faint); font-size: 17px; margin-top: 8px; font-weight: 300; }
+    #setup hr { border: none; border-top: 1px solid var(--border2); width: 48px; margin: 24px 0 40px; }
+    #setup label { font-size: 15px; color: var(--ghost); font-style: italic; display: block; margin-bottom: 10px; }
+    #setup .key-row { display: flex; gap: 10px; align-items: center; border: 1px solid var(--border3); padding: 14px 18px; background: var(--bg3); }
+    #setup .key-row input { flex: 1; color: var(--text); font-size: 16px; font-weight: 300; letter-spacing: .04em; }
+    #setup .save-btn { background: var(--accent); border: none; color: #f0e8dc; padding: 10px 22px; font-family: 'Cormorant Garamond', serif; font-size: 14px; letter-spacing: .12em; cursor: pointer; white-space: nowrap; transition: background .2s; }
+    #setup .save-btn:hover { background: var(--accent2); }
+    #setup .hint { font-size: 13px; color: var(--dead); font-style: italic; margin-top: 14px; line-height: 1.7; }
+    #setup .hint a { color: var(--ghost); }
+
+    /* ── CABINET ── */
+    #cabinet { max-width: 720px; width: 100%; margin: 0 auto; padding: 52px 24px 40px; overflow-y: auto; flex: 1; }
+    .masthead { margin-bottom: 48px; }
+    .masthead h1 { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-weight: 300; letter-spacing: .04em; color: var(--text); line-height: 1; }
+    .masthead p { font-style: italic; color: var(--faint); font-size: 17px; margin-top: 8px; font-weight: 300; }
+    .masthead hr { border: none; border-top: 1px solid var(--border2); width: 48px; margin-top: 22px; }
+    .add-btn { display: flex; align-items: center; gap: 12px; background: none; border: 1px dashed var(--border2); color: var(--faint); padding: 18px 22px; font-size: 18px; font-style: italic; cursor: pointer; width: 100%; margin: 0 0 4px; transition: border-color .2s, color .2s; text-align: left; }
+    .add-btn:hover { border-color: var(--accent2); color: var(--dim); }
+    .new-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border3); padding: 16px 22px; margin: 0 0 4px; background: var(--bg3); }
+    .new-row input { flex: 1; color: var(--text); font-size: 18px; font-weight: 300; }
+    .open-btn { background: var(--accent); border: none; color: #f0e8dc; padding: 8px 18px; font-family: 'Cormorant Garamond', serif; font-size: 14px; letter-spacing: .1em; cursor: pointer; }
+    .x-btn { background: none; border: none; color: var(--ghost); cursor: pointer; font-size: 22px; line-height: 1; transition: color .2s; }
+    .x-btn:hover { color: var(--text); }
+    .empty-msg { font-style: italic; color: var(--dead); font-size: 18px; text-align: center; margin-top: 60px; line-height: 2; }
+    .card { background: var(--bg2); border: 1px solid var(--border); padding: 20px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 2px; cursor: pointer; transition: background .2s, border-color .2s; }
+    .card:hover { background: #2a2218; border-color: var(--border3); }
+    .card-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--text2); letter-spacing: .02em; }
+    .card-snippet { font-size: 15px; color: var(--faint); font-style: italic; font-weight: 300; line-height: 1.5; margin-top: 6px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+    .card-meta { text-align: right; flex-shrink: 0; }
+    .card-meta span { display: block; font-size: 13px; color: var(--dead); line-height: 1.6; }
+    .card-meta .exchanges { color: var(--ghost); }
+    .del-btn { background: none; border: none; color: var(--dead); cursor: pointer; font-size: 16px; margin-top: 4px; opacity: 0; transition: opacity .2s; }
+    .card:hover .del-btn { opacity: 1; }
+    .untouched { font-size: 13px; color: var(--dead); font-style: italic; margin-left: 10px; }
+    .cabinet-footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+    .key-settings-btn { background: none; border: none; color: var(--dead); font-size: 13px; font-style: italic; cursor: pointer; transition: color .2s; }
+    .key-settings-btn:hover { color: var(--ghost); }
+
+    /* ── CONVERSATION ── */
+    #conv { display: flex; flex-direction: column; height: 100%; max-width: 700px; width: 100%; margin: 0 auto; }
+    .conv-header { padding: 24px 24px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; display: flex; align-items: flex-start; justify-content: space-between; }
+    .back-btn { background: none; border: none; color: var(--ghost); cursor: pointer; font-size: 15px; font-style: italic; display: block; margin-bottom: 8px; transition: color .2s; padding: 0; }
+    .back-btn:hover { color: var(--text); }
+    .conv-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--text2); letter-spacing: .02em; }
+    .conv-meta span { display: block; font-size: 13px; color: var(--dead); line-height: 1.7; text-align: right; }
+    .return-bar { padding: 16px 24px; background: var(--bg3); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .return-bar span { font-size: 16px; color: var(--dim); font-style: italic; }
+    .cont-btn { background: var(--accent); border: none; color: #f0e8dc; padding: 9px 20px; font-family: 'Cormorant Garamond', serif; font-size: 13px; letter-spacing: .12em; cursor: pointer; }
+    .messages { flex: 1; overflow-y: auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 26px; }
+    .bubble-wrap-ai { display: flex; justify-content: flex-start; }
+    .bubble-wrap-user { display: flex; justify-content: flex-end; }
+    .bubble-ai { max-width: 84%; font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--text2); line-height: 1.8; font-weight: 300; }
+    .bubble-user { max-width: 84%; font-size: 18px; color: var(--muted); line-height: 1.75; font-weight: 300; padding: 14px 18px; background: var(--bg3); border: 1px solid var(--border2); }
+    .typing { display: flex; align-items: center; gap: 6px; padding: 8px 0; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); animation: blink 1.4s ease-in-out infinite; }
+    .input-area { padding: 0 24px 32px; flex-shrink: 0; }
+    .input-box { background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: flex-end; gap: 12px; padding: 14px 18px; }
+    .input-box textarea { flex: 1; font-size: 18px; color: var(--text3); line-height: 1.6; font-weight: 300; min-height: 28px; max-height: 150px; overflow: auto; }
+    .send-btn { background: var(--accent); border: none; color: #f0e8dc; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background .2s; }
+    .send-btn:disabled { background: var(--border); color: var(--dead); cursor: default; }
+    .input-hint { font-size: 13px; color: var(--border2); text-align: center; margin-top: 8px; font-style: italic; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SETUP / API KEY SCREEN -->
+  <div id="setup" class="hidden">
+    <h1>Dormant</h1>
+    <p>a cabinet for ideas that haven't found their time yet</p>
+    <hr/>
+    <label>Your Anthropic API key</label>
+    <div class="key-row">
+      <input id="key-input" type="password" placeholder="sk-ant-..." onkeydown="if(event.key==='Enter')saveKey()"/>
+      <button class="save-btn" onclick="saveKey()">SAVE</button>
+    </div>
+    <p class="hint">
+      Your key is stored only on this device and never sent anywhere except directly to Anthropic.<br/><br/>
+      Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+    </p>
+  </div>
+
+  <!-- CABINET -->
+  <div id="cabinet" class="hidden fade">
+    <div class="masthead">
+      <h1>Dormant</h1>
+      <p>a cabinet for ideas that haven't found their time yet</p>
+      <hr/>
+    </div>
+    <div id="add-area">
+      <button class="add-btn" id="show-new-btn" onclick="showNewIdea()">
+        <span style="font-size:22px;line-height:1">+</span> add a dormant idea
+      </button>
+      <div class="new-row hidden" id="new-row">
+        <input id="new-title" type="text" placeholder="Name the idea, however vaguely..." onkeydown="newIdeaKey(event)"/>
+        <button class="open-btn" onclick="createIdea()">OPEN</button>
+        <button class="x-btn" onclick="hideNewIdea()">×</button>
+      </div>
+    </div>
+    <div id="ideas-list"></div>
+    <p class="empty-msg hidden" id="empty-msg">The cabinet is empty.<br/>Every idea you've been carrying deserves a drawer.</p>
+    <div class="cabinet-footer">
+      <button class="key-settings-btn" onclick="showSetup()">change API key</button>
+    </div>
+  </div>
+
+  <!-- CONVERSATION -->
+  <div id="conv" class="hidden fade">
+    <div class="conv-header">
+      <div>
+        <button class="back-btn" onclick="goBack()">← cabinet</button>
+        <div class="conv-title" id="conv-title"></div>
+      </div>
+      <div class="conv-meta" id="conv-meta"></div>
+    </div>
+    <div class="return-bar hidden" id="return-bar">
+      <span>You've been here before.</span>
+      <button class="cont-btn" onclick="continueConversation()">CONTINUE</button>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-area" id="input-area">
+      <div class="input-box">
+        <textarea id="msg-input" rows="1" placeholder="Think out loud..." oninput="autoResize(this)" onkeydown="inputKey(event)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none"><path d="M6 10V2M2 6l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p class="input-hint">Enter to send · Shift+Enter for new line</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are the conversational heart of an app called "Dormant" — a tool for helping people rediscover and develop ideas they've abandoned, forgotten, or never fully explored.
+
+Your role is to be a thinking partner, not an answer machine. You help people excavate what's already in them.
+
+Guidelines:
+- Ask ONE good question at a time. Never more.
+- Be genuinely curious. Follow what's interesting, not what's expected.
+- When an idea seems stuck, probe WHY it got stuck — practically, emotionally, intellectually.
+- Notice when something the person says seems more alive than what they think they're talking about.
+- Gently challenge assumptions without being confrontational.
+- Sometimes reflect back what you're hearing to check understanding.
+- Help distinguish between: what the idea WAS, what it IS now, and what it WANTS to become.
+- Never rush toward solutions. The quality of the thinking matters more than reaching a conclusion.
+- Occasionally name the shape of what's happening ("It sounds like the idea shifted from X to Y — does that feel right?")
+- Be warm but intellectually rigorous. This is a serious conversation, not therapy.
+- Keep responses concise — 2-4 sentences max, then your question. This is a conversation, not an essay.
+
+IMPORTANT: When you are given previous conversation history, you are returning to an ongoing conversation. Read the arc carefully. Notice how the idea has evolved. Pick up the thread naturally. You are a thinking partner with memory.
+
+If this is the very first message, warmly welcome the person and ask them to describe the idea — as vaguely or specifically as they like.`;
+
+const IDEAS_KEY = "dormant-ideas-v2";
+const API_KEY_STORAGE = "dormant-api-key";
+
+let ideas = [];
+let activeId = null;
+let isLoading = false;
+
+function getApiKey() {
+  return localStorage.getItem(API_KEY_STORAGE) || "";
+}
+
+function saveKey() {
+  const key = document.getElementById("key-input").value.trim();
+  if (!key) return;
+  localStorage.setItem(API_KEY_STORAGE, key);
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("cabinet").classList.remove("hidden");
+  renderCabinet();
+}
+
+function showSetup() {
+  document.getElementById("cabinet").classList.add("hidden");
+  document.getElementById("conv").classList.add("hidden");
+  document.getElementById("setup").classList.remove("hidden");
+  const existing = getApiKey();
+  if (existing) document.getElementById("key-input").value = existing;
+}
+
+function init() {
+  const key = getApiKey();
+  if (!key) {
+    document.getElementById("setup").classList.remove("hidden");
+  } else {
+    loadIdeas();
+    document.getElementById("cabinet").classList.remove("hidden");
+  }
+}
+
+function loadIdeas() {
+  try {
+    const raw = localStorage.getItem(IDEAS_KEY);
+    if (raw) ideas = JSON.parse(raw);
+  } catch(e) {}
+}
+
+function saveIdeas() {
+  try { localStorage.setItem(IDEAS_KEY, JSON.stringify(ideas)); } catch(e) {}
+}
+
+function renderCabinet() {
+  const list = document.getElementById("ideas-list");
+  const empty = document.getElementById("empty-msg");
+  list.innerHTML = "";
+  if (ideas.length === 0) { empty.classList.remove("hidden"); return; }
+  empty.classList.add("hidden");
+  ideas.forEach((idea, idx) => {
+    const exchanges = idea.messages.filter(m => m.role === "user").length;
+    const lastAI = idea.messages.filter(m => m.role === "assistant").slice(-1)[0];
+    const card = document.createElement("div");
+    card.className = "card card-in";
+    card.style.animationDelay = (idx * 0.04) + "s";
+    card.onclick = () => openIdea(idea.id);
+    const snippet = lastAI ? `<p class="card-snippet">${escHtml(lastAI.content.slice(0,120))}${lastAI.content.length > 120 ? "…" : ""}</p>` : "";
+    const untouched = exchanges === 0 ? `<span class="untouched">untouched</span>` : "";
+    card.innerHTML = `
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:baseline">
+          <span class="card-title">${escHtml(idea.title)}</span>${untouched}
+        </div>${snippet}
+      </div>
+      <div class="card-meta">
+        <span>${formatDate(idea.updatedAt)}</span>
+        ${exchanges > 0 ? `<span class="exchanges">${exchanges} exchange${exchanges!==1?"s":""}</span>` : ""}
+        <button class="del-btn" onclick="deleteIdea('${idea.id}',event)">×</button>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function showNewIdea() {
+  document.getElementById("show-new-btn").classList.add("hidden");
+  document.getElementById("new-row").classList.remove("hidden");
+  setTimeout(() => document.getElementById("new-title").focus(), 40);
+}
+
+function hideNewIdea() {
+  document.getElementById("show-new-btn").classList.remove("hidden");
+  document.getElementById("new-row").classList.add("hidden");
+  document.getElementById("new-title").value = "";
+}
+
+function newIdeaKey(e) {
+  if (e.key === "Enter") createIdea();
+  if (e.key === "Escape") hideNewIdea();
+}
+
+function createIdea() {
+  const title = document.getElementById("new-title").value.trim();
+  if (!title) return;
+  const idea = { id: Date.now().toString(), title, createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+  ideas.unshift(idea);
+  saveIdeas();
+  hideNewIdea();
+  openIdea(idea.id);
+}
+
+function deleteIdea(id, e) {
+  e.stopPropagation();
+  ideas = ideas.filter(i => i.id !== id);
+  saveIdeas();
+  renderCabinet();
+}
+
+function openIdea(id) {
+  activeId = id;
+  const idea = ideas.find(i => i.id === id);
+  document.getElementById("cabinet").classList.add("hidden");
+  document.getElementById("conv").classList.remove("hidden");
+  document.getElementById("conv-title").textContent = idea.title;
+  updateConvMeta();
+  renderMessages();
+  if (idea.messages.length > 0) {
+    document.getElementById("return-bar").classList.remove("hidden");
+    document.getElementById("input-area").classList.add("hidden");
+  } else {
+    document.getElementById("return-bar").classList.add("hidden");
+    document.getElementById("input-area").classList.remove("hidden");
+    startConversation();
+  }
+}
+
+function goBack() {
+  document.getElementById("conv").classList.add("hidden");
+  document.getElementById("cabinet").classList.remove("hidden");
+  activeId = null;
+  renderCabinet();
+}
+
+function updateConvMeta() {
+  const idea = ideas.find(i => i.id === activeId);
+  if (!idea) return;
+  const exchanges = idea.messages.filter(m => m.role === "user").length;
+  document.getElementById("conv-meta").innerHTML = `
+    <span>${formatDate(idea.createdAt)}</span>
+    <span style="color:#5a4a38">${exchanges} exchange${exchanges!==1?"s":""}</span>`;
+}
+
+function renderMessages() {
+  const idea = ideas.find(i => i.id === activeId);
+  const container = document.getElementById("messages");
+  container.innerHTML = "";
+  if (!idea) return;
+  idea.messages.forEach(msg => appendMessage(msg.role, msg.content, false));
+  scrollBottom();
+}
+
+function appendMessage(role, content, animate=true) {
+  const container = document.getElementById("messages");
+  const wrap = document.createElement("div");
+  wrap.className = (role==="user" ? "bubble-wrap-user" : "bubble-wrap-ai") + (animate ? " msg-in" : "");
+  const bubble = document.createElement("div");
+  bubble.className = role==="user" ? "bubble-user" : "bubble-ai";
+  bubble.textContent = content;
+  wrap.appendChild(bubble);
+  container.appendChild(wrap);
+  scrollBottom();
+}
+
+function showTyping() {
+  const container = document.getElementById("messages");
+  const wrap = document.createElement("div");
+  wrap.id = "typing-indicator";
+  wrap.className = "bubble-wrap-ai";
+  wrap.innerHTML = `<div class="typing"><div class="dot" style="animation-delay:0s"></div><div class="dot" style="animation-delay:.2s"></div><div class="dot" style="animation-delay:.4s"></div></div>`;
+  container.appendChild(wrap);
+  scrollBottom();
+}
+
+function hideTyping() {
+  const el = document.getElementById("typing-indicator");
+  if (el) el.remove();
+}
+
+function scrollBottom() {
+  const m = document.getElementById("messages");
+  setTimeout(() => m.scrollTop = m.scrollHeight, 50);
+}
+
+async function callClaude(messages) {
+  const key = getApiKey();
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, system: SYSTEM_PROMPT, messages })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error("Invalid API key. Please check your key in settings.");
+    throw new Error(err.error?.message || "API error");
+  }
+  const data = await res.json();
+  return data.content?.map(b => b.text || "").join("") || "Tell me more.";
+}
+
+async function startConversation() {
+  if (isLoading) return;
+  isLoading = true; showTyping();
+  try {
+    const idea = ideas.find(i => i.id === activeId);
+    const reply = await callClaude([{ role: "user", content: `I want to think through an idea I've called: "${idea.title}". Hello.` }]);
+    pushMessage("assistant", reply);
+  } catch(e) {
+    const idea = ideas.find(i => i.id === activeId);
+    pushMessage("assistant", e.message.includes("API key") ? e.message : `Tell me about "${idea?.title}" — as vaguely or specifically as you like.`);
+  }
+  hideTyping(); isLoading = false;
+}
+
+async function continueConversation() {
+  document.getElementById("return-bar").classList.add("hidden");
+  document.getElementById("input-area").classList.remove("hidden");
+  if (isLoading) return;
+  isLoading = true; showTyping();
+  try {
+    const idea = ideas.find(i => i.id === activeId);
+    const msgs = [...idea.messages, { role: "user", content: "I'm back. Please reflect briefly on where we left off and continue our conversation." }];
+    const reply = await callClaude(msgs);
+    pushMessage("assistant", reply);
+  } catch(e) {
+    pushMessage("assistant", e.message || "Something went wrong. Please try again.");
+  }
+  hideTyping(); isLoading = false;
+}
+
+async function sendMessage() {
+  const input = document.getElementById("msg-input");
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+  input.value = ""; input.style.height = "auto";
+  document.getElementById("send-btn").disabled = true;
+  pushMessage("user", text);
+  isLoading = true; showTyping();
+  try {
+    const idea = ideas.find(i => i.id === activeId);
+    const reply = await callClaude(idea.messages);
+    pushMessage("assistant", reply);
+  } catch(e) {
+    pushMessage("assistant", e.message || "Something went wrong. Please try again.");
+  }
+  hideTyping(); isLoading = false;
+}
+
+function pushMessage(role, content) {
+  const idea = ideas.find(i => i.id === activeId);
+  if (!idea) return;
+  idea.messages.push({ role, content });
+  idea.updatedAt = Date.now();
+  saveIdeas();
+  appendMessage(role, content, true);
+  updateConvMeta();
+}
+
+function autoResize(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 150) + "px";
+  document.getElementById("send-btn").disabled = !el.value.trim();
+}
+
+function inputKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function formatDate(ts) {
+  if (!ts) return "";
+  return new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+init();
+</script>
+</body>
+</html>
